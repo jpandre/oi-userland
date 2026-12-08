@@ -29,12 +29,12 @@ CONFIGURE_DEFAULT_DIRS= pre-2.60
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         sqlite
-COMPONENT_VERSION=      3.53.4
-TARBALL_VERSION=        3530400
+COMPONENT_VERSION=      3.54.1
+TARBALL_VERSION=        3540100
 COMPONENT_SUMMARY=      in-process SQL database engine library
 COMPONENT_SRC=          sqlite-src-$(TARBALL_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).zip
-COMPONENT_ARCHIVE_HASH= sha256:d18fa15aec74d8c17e1463f861095adc01b5ad190256acb4f91d22f0368d232b
+COMPONENT_ARCHIVE_HASH= sha256:387e7f6cad4797b17848c07d453dc6606917bb356a6cfe5a3abafd38c240c71b
 COMPONENT_PROJECT_URL=  https://www.sqlite.org
 COMPONENT_ARCHIVE_URL=  $(COMPONENT_PROJECT_URL)/2026/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         database/sqlite-3
@@ -49,6 +49,10 @@ include $(WS_MAKE_RULES)/common.mk
 # bumped 32-bit is fine, however on 64-bit the whole test suite crashes.
 COMPONENT_PRE_CONFIGURE_ACTION += $(RM) $(SOURCE_DIR)/test/oserror.test ;
 
+# The library is used from threads: without _REENTRANT, <errno.h> on illumos
+# reads the global errno instead of the per-thread ___errno(), and e.g. the
+# first database opened from a non-main thread fails with SQLITE_CANTOPEN.
+CFLAGS	+= -D_REENTRANT
 CFLAGS	+= -D_POSIX_PTHREAD_SEMANTICS
 CFLAGS	+= -DNDEBUG
 CFLAGS	+= -DSQLITE_SECURE_DELETE 
@@ -79,6 +83,12 @@ CONFIGURE_OPTIONS		+= --enable-json
 CONFIGURE_OPTIONS		+= --enable-update-limit
 CONFIGURE_OPTIONS		+= --enable-rtree
 CONFIGURE_OPTIONS		+= --enable-threadsafe 
+# Since the switch to autosetup (3.49) libsqlite3.so gets no SONAME unless
+# asked for (https://sqlite.org/src/forumpost/5a3b44f510df8ded), so consumers
+# record NEEDED libsqlite3.so or a full path. "legacy" restores the SONAME
+# libsqlite3.so.0 of the libtool builds up to 3.47. The configure probe for
+# -Wl,-soname needs patches/08-soname.patch on illumos.
+CONFIGURE_OPTIONS		+= --soname=legacy
 
 CONFIGURE_ENV.64 += TCLLIBDIR=$(USRLIBDIR)/tcl8.6/sqlite3/$(MACH64)
 
@@ -92,10 +102,14 @@ COMPONENT_POST_INSTALL_ACTION += $(MKDIR) $(PROTO_DIR)$(USRSHAREMAN1DIR) ; $(CP)
 # Move tcl components to expected location
 COMPONENT_POST_INSTALL_ACTION.64 += $(MKDIR) $(PROTO_DIR)/usr/lib/tcl8.6/sqlite3/$(MACH64) ; /usr/bin/mv $(PROTOUSRLIBDIR.64)/sqlite$(COMPONENT_VERSION)/* $(PROTO_DIR)/usr/lib/tcl8.6/sqlite3/$(MACH64)/ ;
 
+# Add lemon (parser generator) to installed files
+COMPONENT_POST_INSTALL_ACTION.64 += $(CP) $(BUILD_DIR_64)/lemon $(PROTO_DIR)/usr/bin/lemon ; $(MKDIR) $(PROTO_DIR)/usr/share/lemon ; $(CP) $(SOURCE_DIR)/tool/lempar.c $(PROTO_DIR)/usr/share/lemon/lempar.c ; $(MKDIR) $(PROTO_DIR)/usr/share/doc/lemon ; $(CP) $(SOURCE_DIR)/doc/lemon.html $(PROTO_DIR)/usr/share/doc/lemon/lemon.html ;
+
 COMPONENT_TEST_TARGETS= test
 # Note that the user running the tests needs more privileges in order to run them successfully.
 COMPONENT_TEST_TRANSFORMS= \
 	' -e "s/in [0-9]*\.[0-9]* seconds//" ' \
+	' -e "s/in [0-9]*.*bit//" ' \
 	' -e "s/tests on .*/tests/" ' \
 	' -n ' \
 	' -e "/errors out of/p" ' \

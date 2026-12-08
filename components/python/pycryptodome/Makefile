@@ -20,11 +20,11 @@ USE_COMMON_TEST_MASTER = no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		pycryptodome
-HUMAN_VERSION =			4.3.0
-COMPONENT_SUMMARY =		Cryptographic library for Python
+HUMAN_VERSION =			4.7.0
+COMPONENT_SUMMARY =		Self-contained cryptographic library for Python, classical and post-quantum
 COMPONENT_PROJECT_URL =		https://www.pycryptodome.org
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:663fc5e1c4a3562d00c3a9b265fb94ef5f68c6085d982638b83e713af5487c06
+	sha256:64bca4827d2cd3aa068645da98195797283b0ff5a1a4171576539bb537ccda55
 COMPONENT_LICENSE =		BSD-2-Clause
 COMPONENT_LICENSE_FILE =	LICENSE.rst
 

@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		annotated_doc
-HUMAN_VERSION =			0.0.5
+HUMAN_VERSION =			0.0.7
 COMPONENT_SUMMARY =		Document parameters, class attributes, return types, and variables inline, with Annotated.
 COMPONENT_PROJECT_URL =		https://github.com/fastapi/annotated-doc
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:c7e58ce09192557605d8bbd92836d7e1d520ac9580096042c0bfd197efacf1bb
+	sha256:0a30ef8f5322a4173720ae6712dc9a5e58f5a19868f3f167b4b5778db066c2b5
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -39,6 +39,9 @@ TEST_STYLE = pytest
 # a case the required projects are not available yet (bootstrap).
 #
 PYTHON_TEST_BOOTSTRAP = yes
+
+# Python 3.9 is not supported by annotated-doc >= 0.0.6
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
 

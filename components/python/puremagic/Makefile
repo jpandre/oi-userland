@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		puremagic
-HUMAN_VERSION =			2.2.0
+HUMAN_VERSION =			2.3.0
 COMPONENT_SUMMARY =		Pure python implementation of magic file detection
 COMPONENT_PROJECT_URL =		https://github.com/cdgriffith/puremagic
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:eb4bddf07c177c4b434554b92165b67449f5a51e152b976202d6254498810eef
+	sha256:b54e4a69dd37c50bacc879380f132382ab4e9a935529628c8975abcc73e10640
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
